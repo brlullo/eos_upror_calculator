@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPROR Risk Calculator</title>
+    <style>
+        /* Gesta typeface (Rui Abreu / DSType) — commercial license required.
+           Drop woff2 files into web_calculator/fonts/ to enable. Falls back
+           cleanly to IBM Plex Sans / system stack if files are not present.
+           If your team has Gesta via Adobe Fonts, replace this @font-face
+           block with the Typekit <link> from your kit page. */
+        @font-face {
+            font-family: 'Gesta';
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+            src: url('fonts/Gesta-Regular.woff2') format('woff2'),
+                 url('fonts/Gesta-Regular.woff') format('woff');
+        }
+        @font-face {
+            font-family: 'Gesta';
+            font-weight: 600;
+            font-style: normal;
+            font-display: swap;
+            src: url('fonts/Gesta-Semibold.woff2') format('woff2'),
+                 url('fonts/Gesta-Semibold.woff') format('woff');
+        }
+        @font-face {
+            font-family: 'Gesta';
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+            src: url('fonts/Gesta-Bold.woff2') format('woff2'),
+                 url('fonts/Gesta-Bold.woff') format('woff');
+        }
+
+        :root {
+            --primary: #0072CE;        /* PMS 285 C */
+            --primary-dark: #005A9F;
+            --navy: #003366;
+            --navy-light: #1A4E85;
+            --text-body: #2D3748;
+            --text-muted: #5A6B7D;
+            --bg-page: #F4F6FA;
+            --bg-card: #FFFFFF;
+            --border-soft: #DCE3EC;
+            --accent-cream: #EEF3FA;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Gesta', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-page);
+            color: var(--text-body);
+            line-height: 1.55;
+            padding: 0;
+        }
+
+        /* Top utility strip */
+        .top-stripe {
+            background: var(--primary);
+            height: 6px;
+        }
+
+        /* Logo bar */
+        .logo-bar {
+            background: white;
+            border-bottom: 1px solid var(--border-soft);
+            padding: 0.9rem 1rem;
+        }
+        .logo-bar-inner {
+            max-width: 960px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .logo-slot {
+            display: inline-flex;
+            align-items: center;
+            color: var(--navy);
+            font-family: 'Gesta', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            line-height: 1.15;
+            text-align: center;
+            min-height: 56px;
+        }
+        .logo-slot img {
+            max-height: 56px;
+            max-width: 180px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+        }
+        /* Per-institution sizing — visual balance, not literal scale */
+        .logo-slot.lurie img { max-height: 76px; max-width: 230px; }
+        .logo-slot.chop  img { max-height: 52px; max-width: 170px; }
+        .logo-slot.pssg  img { max-height: 76px; max-width: 230px; }
+        .logo-slot .logo-text {
+            display: inline-block;
+            padding: 0.45rem 0.75rem;
+            border-left: 3px solid var(--primary);
+            color: var(--navy);
+        }
+        /* Institution accents — kept distinct from the calculator's PMS 285 primary */
+        .logo-slot.lurie .logo-text { border-left-color: #C8102E; }  /* Lurie red */
+        .logo-slot.chop .logo-text { border-left-color: var(--primary); }  /* CHOP also uses PMS 285 */
+        .logo-slot.pssg .logo-text { border-left-color: #2C7A4F; }   /* PSSG green */
+
+        .header {
+            background: linear-gradient(180deg, var(--navy) 0%, var(--navy-light) 100%);
+            color: white;
+            padding: 2.5rem 1rem 2.25rem;
+            text-align: center;
+            position: relative;
+        }
+        .header::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: -1px;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 2px;
+        }
+        .header h1 {
+            font-family: 'Gesta', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size: 2.4rem;
+            font-weight: 700;
+            margin-bottom: 0.6rem;
+            letter-spacing: -0.01em;
+            line-height: 1.15;
+        }
+        .header p {
+            font-size: 1.15rem;
+            opacity: 0.9;
+            font-weight: 400;
+            max-width: 38rem;
+            margin: 0 auto;
+            line-height: 1.4;
+        }
+
+        .container { max-width: 540px; margin: 0 auto; padding: 1.5rem 1rem 1rem; }
+        .card {
+            background: var(--bg-card);
+            border-radius: 6px;
+            padding: 1.4rem 1.25rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 1px 3px rgba(0,40,85,0.06);
+            border: 1px solid var(--border-soft);
+        }
+        .card h2 {
+            font-family: 'Gesta', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 1.1rem;
+            padding-bottom: 0.55rem;
+            border-bottom: 2px solid var(--primary);
+            letter-spacing: 0;
+            text-transform: none;
+        }
+        .form-group { margin-bottom: 1rem; }
+        .form-group:last-child { margin-bottom: 0; }
+        .form-group.hidden { display: none; }
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-body);
+            margin-bottom: 0.35rem;
+        }
+        input[type="number"], select {
+            width: 100%;
+            padding: 0.65rem 0.75rem;
+            border: 1.5px solid var(--border-soft);
+            border-radius: 4px;
+            font-size: 1rem;
+            font-family: inherit;
+            background: white;
+            color: var(--text-body);
+            transition: border-color 0.15s, box-shadow 0.15s;
+            -webkit-appearance: none;
+        }
+        input[type="number"]:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.12);
+        }
+        input[type="number"].out-of-range {
+            border-color: #C05621;
+            background: #FFF8F1;
+        }
+        .row { display: flex; gap: 0.85rem; }
+        .row .form-group { flex: 1; }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 0.95rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: 700;
+            font-family: inherit;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.05s, box-shadow 0.15s;
+        }
+        .btn:active { transform: scale(0.99); }
+        .btn:hover { background: var(--primary-dark); box-shadow: 0 4px 12px rgba(200,16,46,0.25); }
+
+        /* Validation warning */
+        .validation-warning {
+            display: none;
+            background: #FFF8F1;
+            border-left: 4px solid #C05621;
+            border-radius: 3px;
+            padding: 0.75rem 0.85rem;
+            font-size: 0.82rem;
+            color: #7B341E;
+            margin-bottom: 1rem;
+        }
+        .validation-warning.visible { display: block; }
+        .validation-error {
+            display: none;
+            background: #FFF5F5;
+            border-left: 4px solid var(--primary);
+            border-radius: 3px;
+            padding: 0.75rem 0.85rem;
+            font-size: 0.82rem;
+            color: #742A2A;
+            margin-bottom: 1rem;
+        }
+        .validation-error.visible { display: block; }
+        input[type="number"].missing {
+            border-color: var(--primary);
+            background: #FFF5F5;
+        }
+
+        /* Result */
+        .result { display: none; }
+        .result.visible { display: block; }
+        .result-value {
+            text-align: center;
+            padding: 1.5rem 1rem 1rem;
+        }
+        .result-pct {
+            font-family: 'Gesta', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size: 3.1rem;
+            font-weight: 700;
+            line-height: 1;
+            color: var(--navy);
+            letter-spacing: -0.02em;
+        }
+        .result-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+            font-weight: 600;
+        }
+        .result-pi {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.35rem;
+        }
+        .risk-badge {
+            display: inline-block;
+            padding: 0.4rem 1.1rem;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-top: 0.75rem;
+        }
+        .risk-low { background: #DEF7E1; color: #22543D; }
+        .risk-moderate { background: #FEF7CD; color: #744210; }
+        .risk-high { background: #FED7D7; color: #742A2A; }
+        .risk-below { background: #DEF7E1; color: #22543D; }
+        .risk-above { background: #FED7D7; color: var(--primary-dark); }
+
+        /* Gauge */
+        .gauge-container { margin: 1.25rem auto 0; max-width: 300px; }
+        .gauge-bg {
+            height: 10px;
+            border-radius: 5px;
+            position: relative;
+        }
+        .gauge-marker {
+            width: 4px;
+            height: 20px;
+            background: var(--navy);
+            border-radius: 2px;
+            position: absolute;
+            top: -5px;
+            transition: left 0.5s ease;
+            z-index: 2;
+        }
+        .gauge-threshold {
+            position: absolute;
+            top: -7px;
+            height: 24px;
+            border-left: 2px dashed var(--navy);
+            z-index: 1;
+        }
+        .gauge-threshold-label {
+            position: absolute;
+            font-size: 0.7rem;
+            color: var(--navy);
+            font-weight: 600;
+            top: 18px;
+            transform: translateX(-50%);
+            white-space: nowrap;
+        }
+        .gauge-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 22px;
+        }
+
+        /* Risk category definitions */
+        .risk-definitions {
+            font-size: 0.82rem;
+            color: var(--text-body);
+            margin-top: 1rem;
+            padding: 0.85rem 1rem;
+            background: var(--accent-cream);
+            border-left: 3px solid var(--navy);
+            border-radius: 3px;
+            line-height: 1.6;
+        }
+        .risk-definitions strong { color: var(--navy); }
+
+        .disclaimer {
+            background: var(--accent-cream);
+            border-left: 3px solid var(--primary);
+            border-radius: 3px;
+            padding: 0.85rem 1rem;
+            font-size: 0.78rem;
+            color: var(--text-body);
+            margin-top: 0.75rem;
+            line-height: 1.55;
+        }
+        .disclaimer strong { color: var(--primary-dark); }
+        .info-text {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 0.75rem;
+            font-family: 'Gesta', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .footer {
+            text-align: center;
+            padding: 1.5rem 1rem 2rem;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+        .footer-institutions {
+            font-weight: 600;
+            color: var(--navy);
+            margin-bottom: 0.4rem;
+        }
+        .btn-secondary {
+            display: inline-block;
+            padding: 0.55rem 1rem;
+            background: white;
+            color: var(--primary);
+            border: 1.5px solid var(--primary);
+            border-radius: 4px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            font-family: inherit;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            cursor: pointer;
+            margin-top: 0.75rem;
+            transition: background 0.15s, color 0.15s;
+        }
+        .btn-secondary:hover { background: var(--primary); color: white; }
+        .btn-secondary.copied { background: #DEF7E1; border-color: #22543D; color: #22543D; }
+        .build-info { font-family: ui-monospace, Menlo, monospace; font-size: 0.72rem; color: var(--text-muted); }
+
+        /* Print-only inputs summary inside the result card */
+        .print-inputs { display: none; }
+        .print-inputs table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            margin: 0.75rem 0;
+        }
+        .print-inputs td {
+            padding: 0.25rem 0.5rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .print-inputs td:first-child { color: var(--text-muted); width: 55%; }
+        .print-inputs td:last-child { font-weight: 600; text-align: right; }
+
+        /* ── Mobile (≤480px) ───────────────────────────────────────── */
+        @media (max-width: 480px) {
+            .header { padding: 1.6rem 0.75rem 1.5rem; }
+            .header h1 { font-size: 1.65rem; }
+            .header p { font-size: 0.95rem; }
+            .container { padding: 1rem 0.75rem 0.5rem; }
+            .card { padding: 1.1rem 1rem; border-radius: 4px; }
+            .card h2 { font-size: 0.95rem; }
+            .row { flex-direction: column; gap: 0; }
+            .row .form-group { margin-bottom: 0.85rem; }
+            .row .form-group:last-child { margin-bottom: 0; }
+            .result-pct { font-size: 2.4rem; }
+            .result-label { font-size: 0.85rem; }
+            .logo-bar { padding: 0.7rem 0.75rem; }
+            .logo-bar-inner { gap: 0.85rem; }
+            .logo-slot.lurie img { max-height: 56px; max-width: 165px; }
+            .logo-slot.chop  img { max-height: 38px; max-width: 120px; }
+            .logo-slot.pssg  img { max-height: 56px; max-width: 165px; }
+            .btn { font-size: 0.92rem; padding: 0.85rem; }
+        }
+
+        /* ── Print ─────────────────────────────────────────────────── */
+        @media print {
+            body { background: white; color: #000; }
+            .top-stripe,
+            .header::after,
+            .logo-bar,
+            #calcForm,
+            .btn,
+            .btn-secondary,
+            .validation-warning,
+            .validation-error,
+            #riskDefinitionsPre,
+            .gauge-container { display: none !important; }
+            .header {
+                background: white !important;
+                color: var(--navy) !important;
+                padding: 1rem 0 0.5rem !important;
+                border-bottom: 2px solid var(--primary);
+            }
+            .header h1 { font-size: 1.4rem; }
+            .header p { font-size: 0.95rem; opacity: 1; color: #333; }
+            .container { padding: 0.5rem 1rem; max-width: none; }
+            .card {
+                box-shadow: none !important;
+                border: 1px solid #d0d7e0;
+                border-radius: 0;
+                page-break-inside: avoid;
+                margin-bottom: 0.5rem;
+            }
+            .result-pct { color: var(--navy) !important; font-size: 2.2rem; }
+            .risk-badge { border: 1px solid #999; background: white !important; }
+            .print-inputs { display: block; }
+            .risk-definitions, .disclaimer {
+                background: white !important;
+                border-left-width: 3px;
+            }
+            .footer { padding: 0.5rem 0; }
+            .build-info { font-size: 0.65rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-stripe"></div>
+
+    <div class="logo-bar">
+        <div class="logo-bar-inner">
+            <div class="logo-slot lurie">
+                <img src="logos/lurie.jpeg" alt="Ann &amp; Robert H. Lurie Children's Hospital of Chicago">
+            </div>
+            <div class="logo-slot chop">
+                <img src="logos/chop.png" alt="Children's Hospital of Philadelphia">
+            </div>
+            <div class="logo-slot pssg">
+                <img src="logos/pssg.png" alt="Pediatric Spine Study Group">
+            </div>
+        </div>
+    </div>
+
+    <div class="header">
+        <h1>UPROR Risk Calculator</h1>
+        <p>Predicting Unplanned Return to Operating Room in<br>Early Onset Scoliosis Growth-Friendly Surgery</p>
+    </div>
+
+    <div class="container">
+        <form id="calcForm" novalidate>
+            <div class="card" id="demoCard">
+                <h2>Patient Features</h2>
+                <div class="row">
+                    <div class="form-group" id="fg-age">
+                        <label for="age">Age at Initial Surgery (years)</label>
+                        <input type="number" id="age" step="1" min="0" max="20" value="6" inputmode="numeric">
+                    </div>
+                    <div class="form-group" id="fg-gender">
+                        <label for="gender">Sex</label>
+                        <select id="gender" aria-label="Sex">
+                            <option value="0">Female</option>
+                            <option value="1">Male</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group" id="fg-height">
+                        <label for="height">Pre-operative Height (cm)</label>
+                        <input type="number" id="height" step="1" min="20" max="200" value="100" inputmode="numeric">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" id="measCard">
+                <h2>Radiographic Features</h2>
+                <div class="row">
+                    <div class="form-group" id="fg-kyphosis">
+                        <label for="kyphosis">Kyphosis (degrees)</label>
+                        <input type="number" id="kyphosis" step="1" min="-120" max="180" value="45" inputmode="numeric">
+                    </div>
+                    <div class="form-group" id="fg-cobb">
+                        <label for="cobb">Major Cobb Angle (degrees)</label>
+                        <input type="number" id="cobb" step="1" min="0" max="180" value="60">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group" id="fg-minorcobb">
+                        <label for="minorcobb">Minor Cobb Angle (degrees)</label>
+                        <input type="number" id="minorcobb" step="1" min="0" max="180" value="30">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Construct Features</h2>
+                <div class="form-group" id="fg-device">
+                    <label for="device">Device Type</label>
+                    <select id="device">
+                        <option value="MCGR">MCGR</option>
+                        <option value="TGR">TGR</option>
+                        <option value="VEPTR">VEPTR</option>
+                    </select>
+                </div>
+                <div class="row">
+                    <div class="form-group" id="fg-anchors">
+                        <label for="anchors">Superior Anchors</label>
+                        <input type="number" id="anchors" step="1" min="1" max="10" value="6">
+                    </div>
+                    <div class="form-group" id="fg-inferior">
+                        <label for="inferior">Inferior Attachment</label>
+                        <select id="inferior">
+                            <option value="Spine Based">Spine Based</option>
+                            <option value="Pelvic Hooks">Pelvic Hooks</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="validation-error" id="validationError" role="alert"></div>
+            <div class="validation-warning" id="validationWarning"></div>
+
+            <div class="risk-definitions" id="riskDefinitionsPre" style="margin-bottom: 1rem;">
+                <strong>Classification:</strong> The model uses a single cutoff (Youden's J on the test ROC, <span id="thresholdInline">&mdash;</span>) to label a patient as <em>below</em> or <em>above</em> threshold. Cohort UPROR prevalence: 34.9%.
+            </div>
+
+            <button type="submit" class="btn">Calculate Risk</button>
+        </form>
+
+        <div class="result card" id="resultCard" aria-live="polite" aria-atomic="true">
+            <div class="print-inputs" id="printInputs"></div>
+            <div class="result-value">
+                <div class="result-pct" id="resultPct">--</div>
+                <div class="result-label">Predicted UPROR Probability</div>
+                <div class="result-pi" id="resultPI"></div>
+                <span class="risk-badge" id="riskBadge"></span>
+            </div>
+            <div class="gauge-container">
+                <div class="gauge-bg" id="gaugeBg">
+                    <div class="gauge-threshold" id="gaugeThreshold"></div>
+                    <div class="gauge-threshold-label" id="gaugeThresholdLabel"></div>
+                    <div class="gauge-marker" id="gaugeMarker"></div>
+                </div>
+                <div class="gauge-labels">
+                    <span>0%</span>
+                    <span>50%</span>
+                    <span>100%</span>
+                </div>
+            </div>
+            <div class="risk-definitions">
+                <strong>Below threshold:</strong> Predicted UPROR probability is below the model's Youden's J cutoff &mdash; the model classifies this patient as <em>negative</em> for UPROR.<br>
+                <strong>Above threshold:</strong> Predicted UPROR probability meets or exceeds the cutoff &mdash; the model classifies this patient as <em>positive</em> for UPROR.<br>
+                <span style="color: #718096;">Youden's J maximizes sensitivity + specificity − 1 on the held-out test set. It is a statistical, not clinical, cutoff.</span>
+            </div>
+            <p class="info-text" id="modelInfo">Cohort prevalence: 34.9%</p>
+            <div style="text-align: center;">
+                <button type="button" class="btn-secondary" id="copyBtn">Copy summary</button>
+            </div>
+            <div class="disclaimer">
+                <strong>Research Use Only.</strong> This calculator is for research purposes and has not been validated for clinical decision-making. The classification threshold maximizes Youden's J on the held-out test set and is not tied to a clinical action; always exercise clinical judgment. Based on PSSG data (n=2,106 EOS patients with MCGR/TGR/VEPTR). Etiologies: Congenital, Idiopathic, Neuromuscular, Syndromic.
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="footer-institutions">
+                Ann &amp; Robert H. Lurie Children's Hospital of Chicago · Children's Hospital of Philadelphia · Pediatric Spine Study Group
+            </div>
+            Data: Pediatric Spine Study Group (PSSG) — 2,106 EOS patients with MCGR/TGR/VEPTR constructs<br>
+            <span style="font-style: italic;">Citation: Lullo et al., journal &amp; DOI — in preparation</span>
+            <div class="build-info" id="buildInfo" style="margin-top: 0.6rem;"></div>
+        </div>
+    </div>
+
+    <script src="model_data.js"></script>
+    <script src="predict.js"></script>
+    <script>
+        // Feature name -> form field ID mapping
+        const FEATURE_TO_FIELD = {
+            'age_at_surgery': 'fg-age',
+            'Gender_Male': 'fg-gender',
+            'Pre-Index_Height_cm': 'fg-height',
+            'Pre-Index_Kyphosis': 'fg-kyphosis',
+            'Pre-Index_Major_Cobb_Angle': 'fg-cobb',
+            'Pre-Index_Minor_Cobb_Angle': 'fg-minorcobb',
+            'Post-Index_Device_Type_VEPTR': 'fg-device',
+            'Post-Index_Device_Type_TGR': 'fg-device',
+            'Post-Index_Inferior_Attachments_Spine_Based': 'fg-inferior',
+            'Post-Index_Number_of_Superior_Anchors': 'fg-anchors',
+        };
+
+        // Training data ranges for input validation (soft warnings only)
+        const VALID_RANGES = {
+            'age': [0, 18, 'Age'],
+            'height': [40, 180, 'Height'],
+            'kyphosis': [-30, 120, 'Kyphosis'],
+            'cobb': [0, 180, 'Major Cobb Angle'],
+            'minorcobb': [0, 180, 'Minor Cobb Angle'],
+            'anchors': [1, 10, 'Superior Anchors'],
+        };
+
+        // Hide unused form fields on load
+        (function initForm() {
+            const needed = new Set();
+            MODEL_DATA.feature_names.forEach(f => {
+                if (FEATURE_TO_FIELD[f]) needed.add(FEATURE_TO_FIELD[f]);
+            });
+            Object.values(FEATURE_TO_FIELD).forEach(fieldId => {
+                const el = document.getElementById(fieldId);
+                if (el && !needed.has(fieldId)) {
+                    el.classList.add('hidden');
+                }
+            });
+            // Update model info
+            const thrPct = (MODEL_DATA.optimal_threshold * 100).toFixed(1) + '%';
+            document.getElementById('modelInfo').textContent =
+                'Cohort prevalence: 34.9% | ' + MODEL_DATA.model_type +
+                ' Model (' + MODEL_DATA.feature_names.length + ' features) AUC: ' + MODEL_DATA.test_auc +
+                ' | Youden’s J threshold: ' + thrPct;
+
+            // Wire the inline threshold text in the pre-submit summary
+            const thrInline = document.getElementById('thresholdInline');
+            if (thrInline) thrInline.textContent = thrPct;
+
+            // Render the two-tone gauge background and threshold marker
+            renderGauge();
+
+            // Footer build info (model sha + export timestamp)
+            const buildEl = document.getElementById('buildInfo');
+            if (buildEl) {
+                const sha = MODEL_DATA.model_sha || '—';
+                const ts = MODEL_DATA.export_timestamp || '—';
+                buildEl.textContent = 'Model build ' + ts + ' · sha ' + sha;
+            }
+
+            // Clear stale result + live validation whenever any input changes
+            document.querySelectorAll('#calcForm input, #calcForm select').forEach(el => {
+                const handler = () => {
+                    clearResult();
+                    document.getElementById('riskDefinitionsPre').style.display = '';
+                    validateInputs();
+                };
+                el.addEventListener('input', handler);
+                el.addEventListener('change', handler);
+            });
+
+            // Superior Anchors is a count → round any decimal on blur
+            const anchorsEl = document.getElementById('anchors');
+            if (anchorsEl) {
+                anchorsEl.addEventListener('blur', () => {
+                    if (anchorsEl.value === '') return;
+                    const n = parseFloat(anchorsEl.value);
+                    if (!isNaN(n)) anchorsEl.value = String(Math.max(1, Math.round(n)));
+                });
+            }
+
+            // Copy summary button
+            const copyBtn = document.getElementById('copyBtn');
+            if (copyBtn) copyBtn.addEventListener('click', copySummary);
+
+            // Logo fallback: if an institution image fails to load,
+            // replace it with a styled text block carrying the same accent.
+            const LOGO_FALLBACK_HTML = {
+                lurie: "Ann &amp; Robert H. Lurie<br>Children's Hospital of Chicago",
+                chop:  "Children's Hospital<br>of Philadelphia",
+                pssg:  "Pediatric Spine<br>Study Group",
+            };
+            document.querySelectorAll('.logo-slot img').forEach(img => {
+                img.addEventListener('error', () => {
+                    const slot = img.parentElement;
+                    if (!slot) return;
+                    const key = ['lurie', 'chop', 'pssg'].find(k => slot.classList.contains(k));
+                    const fallback = document.createElement('span');
+                    fallback.className = 'logo-text';
+                    fallback.innerHTML = (key && LOGO_FALLBACK_HTML[key]) || (img.alt || 'Logo');
+                    img.replaceWith(fallback);
+                });
+            });
+
+            // Wire submit handler (avoids inline onsubmit so it works under
+            // strict CSP / sandboxed previews that block inline event attributes)
+            document.getElementById('calcForm').addEventListener('submit', calculate);
+
+        })();
+
+        function validateInputs() {
+            const warnings = [];
+            const missing = [];
+            for (const [fieldId, [lo, hi, label]] of Object.entries(VALID_RANGES)) {
+                const el = document.getElementById(fieldId);
+                if (!el || el.closest('.hidden')) continue;
+                const raw = el.value.trim();
+                const val = parseFloat(raw);
+                if (raw === '' || isNaN(val)) {
+                    missing.push(label);
+                    el.classList.add('missing');
+                    el.classList.remove('out-of-range');
+                    continue;
+                }
+                el.classList.remove('missing');
+                if (val < lo || val > hi) {
+                    warnings.push(label + ': ' + val + ' (expected ' + lo + '\u2013' + hi + ')');
+                    el.classList.add('out-of-range');
+                } else {
+                    el.classList.remove('out-of-range');
+                }
+            }
+            const warningEl = document.getElementById('validationWarning');
+            if (warnings.length > 0) {
+                warningEl.innerHTML = '<strong>Value(s) outside training data range</strong> \u2014 prediction may be unreliable:<br>' +
+                    warnings.map(w => '\u2022 ' + w).join('<br>');
+                warningEl.classList.add('visible');
+            } else {
+                warningEl.classList.remove('visible');
+            }
+            const errorEl = document.getElementById('validationError');
+            if (missing.length > 0) {
+                errorEl.innerHTML = '<strong>Missing required input(s):</strong> ' + missing.join(', ');
+                errorEl.classList.add('visible');
+            } else {
+                errorEl.classList.remove('visible');
+            }
+            return { warnings: warnings.length, missing: missing.length };
+        }
+
+        function renderGauge() {
+            const thr = MODEL_DATA.optimal_threshold;
+            const thrPos = (thr * 100).toFixed(2) + '%';
+            // Two-tone bar split at the threshold (green below, red above)
+            const bg = document.getElementById('gaugeBg');
+            bg.style.background =
+                'linear-gradient(to right, #9ae6b4 0%, #9ae6b4 ' + thrPos +
+                ', #feb2b2 ' + thrPos + ', #feb2b2 100%)';
+            const thrLine = document.getElementById('gaugeThreshold');
+            thrLine.style.left = thrPos;
+            const thrLabel = document.getElementById('gaugeThresholdLabel');
+            thrLabel.textContent = 'Threshold ' + (thr * 100).toFixed(1) + '%';
+            thrLabel.style.left = thrPos;
+        }
+
+        function clearResult() {
+            const resultCard = document.getElementById('resultCard');
+            if (resultCard.classList.contains('visible')) {
+                resultCard.classList.remove('visible');
+            }
+            lastResult = null;
+        }
+
+        let lastResult = null;
+
+        function copySummary() {
+            const btn = document.getElementById('copyBtn');
+            if (!lastResult) {
+                btn.textContent = 'Run a calculation first';
+                setTimeout(() => { btn.textContent = 'Copy summary'; }, 1500);
+                return;
+            }
+            const text = formatSummary(lastResult);
+            navigator.clipboard.writeText(text).then(() => {
+                btn.textContent = 'Copied ✓';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = 'Copy summary';
+                    btn.classList.remove('copied');
+                }, 1800);
+            }).catch(() => {
+                // Fallback for older browsers / non-secure contexts
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand('copy'); } catch (_) {}
+                document.body.removeChild(ta);
+                btn.textContent = 'Copied ✓';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = 'Copy summary';
+                    btn.classList.remove('copied');
+                }, 1800);
+            });
+        }
+
+        function formatSummary(r) {
+            const piLevel = ((MODEL_DATA.pi_level || 0.95) * 100).toFixed(0);
+            const thrPct = (MODEL_DATA.optimal_threshold * 100).toFixed(1);
+            const sha = MODEL_DATA.model_sha || '—';
+            const ts = MODEL_DATA.export_timestamp || '—';
+
+            const lines = [];
+            lines.push('UPROR Risk Calculator — Research Use Only');
+            lines.push('Model: ' + MODEL_DATA.model_type +
+                       ', ' + MODEL_DATA.feature_names.length + ' features' +
+                       ', AUC ' + MODEL_DATA.test_auc +
+                       ' (build ' + ts + ', sha ' + sha + ')');
+            lines.push('-----------------------------------------');
+            lines.push('Inputs:');
+            for (const [label, value] of r.inputs) {
+                lines.push('  ' + label + ': ' + value);
+            }
+            lines.push('-----------------------------------------');
+            lines.push('Predicted UPROR probability: ' + r.pct + '%');
+            if (r.pi) {
+                lines.push(piLevel + '% PI: ' + (r.pi.lo * 100).toFixed(1) + '% – ' + (r.pi.hi * 100).toFixed(1) + '%');
+            }
+            lines.push('Classification: ' + r.label + ' (Youden\'s J = ' + thrPct + '%)');
+            lines.push('Cohort UPROR prevalence: ' + (MODEL_DATA.upror_prevalence * 100).toFixed(1) + '%');
+            return lines.join('\n');
+        }
+
+        function collectInputsForSummary() {
+            // Return [label, value] pairs for visible fields only
+            const items = [];
+            const fields = [
+                ['fg-age',       'age',       'Age at Initial Surgery (yr)', v => v],
+                ['fg-gender',    'gender',    'Sex',                          v => (v === '1' ? 'Male' : 'Female')],
+                ['fg-height',    'height',    'Pre-operative Height (cm)',   v => v],
+                ['fg-kyphosis',  'kyphosis',  'Kyphosis (deg)',              v => v],
+                ['fg-cobb',      'cobb',      'Major Cobb Angle (deg)',      v => v],
+                ['fg-minorcobb', 'minorcobb', 'Minor Cobb Angle (deg)',      v => v],
+                ['fg-device',    'device',    'Device Type',                 v => v],
+                ['fg-anchors',   'anchors',   'Superior Anchors',            v => v],
+                ['fg-inferior',  'inferior',  'Inferior Attachment',         v => v],
+            ];
+            for (const [fgId, inId, label, fmt] of fields) {
+                const fg = document.getElementById(fgId);
+                if (!fg || fg.classList.contains('hidden')) continue;
+                const el = document.getElementById(inId);
+                if (!el) continue;
+                items.push([label, fmt(el.value)]);
+            }
+            return items;
+        }
+
+        function computePI(prob) {
+            const coeffs = MODEL_DATA.pi_width_coeffs;
+            if (!coeffs) return null;
+            let width = coeffs[0] + coeffs[1] * prob + coeffs[2] * prob * prob;
+            width = Math.max(width, 0.01);
+            const lo = Math.max(prob - width / 2, 0.0);
+            const hi = Math.min(prob + width / 2, 1.0);
+            return { lo: lo, hi: hi };
+        }
+
+        function getFeatureMap() {
+            const gender = parseInt(document.getElementById('gender').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const kyphosis = parseFloat(document.getElementById('kyphosis').value);
+            const cobb = parseFloat(document.getElementById('cobb').value);
+            const minorcobb = parseFloat(document.getElementById('minorcobb').value);
+            const device = document.getElementById('device').value;
+            const inferior = document.getElementById('inferior').value;
+            const anchors = parseFloat(document.getElementById('anchors').value);
+            const age = parseFloat(document.getElementById('age').value);
+
+            return {
+                'Post-Index_Inferior_Attachments_Spine_Based': inferior === 'Spine Based' ? 1 : 0,
+                'Pre-Index_Height_cm': height,
+                'Post-Index_Device_Type_VEPTR': device === 'VEPTR' ? 1 : 0,
+                'Post-Index_Device_Type_TGR': device === 'TGR' ? 1 : 0,
+                'Post-Index_Number_of_Superior_Anchors': anchors,
+                'Pre-Index_Major_Cobb_Angle': cobb,
+                'Pre-Index_Minor_Cobb_Angle': minorcobb,
+                'Gender_Male': gender,
+                'Pre-Index_Kyphosis': kyphosis,
+                'age_at_surgery': age,
+            };
+        }
+
+        function calculate(event) {
+            event.preventDefault();
+
+            const v = validateInputs();
+            if (v.missing > 0) {
+                clearResult();
+                document.getElementById('validationError').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                return false;
+            }
+
+            const featureMap = getFeatureMap();
+            const featureNames = MODEL_DATA.feature_names;
+            const features = featureNames.map(name => featureMap[name]);
+
+            if (features.some(f => f === undefined || f === null || Number.isNaN(f))) {
+                const errorEl = document.getElementById('validationError');
+                errorEl.innerHTML = '<strong>Cannot compute prediction:</strong> one or more required model features are missing.';
+                errorEl.classList.add('visible');
+                clearResult();
+                return false;
+            }
+
+            const prob = predict(features);
+            const pct = (prob * 100).toFixed(1);
+
+            const resultCard = document.getElementById('resultCard');
+            resultCard.classList.add('visible');
+
+            const resultPct = document.getElementById('resultPct');
+            resultPct.textContent = pct + '%';
+
+            // Display prediction interval
+            const piEl = document.getElementById('resultPI');
+            const pi = computePI(prob);
+            if (pi) {
+                const piPct = ((MODEL_DATA.pi_level || 0.95) * 100).toFixed(0) + '% PI';
+                piEl.textContent = piPct + ': ' + (pi.lo * 100).toFixed(1) + '% \u2013 ' + (pi.hi * 100).toFixed(1) + '%';
+            } else {
+                piEl.textContent = '';
+            }
+
+            let riskLabel, riskClass, pctColor;
+            if (prob < MODEL_DATA.optimal_threshold) {
+                riskLabel = 'Below threshold';
+                riskClass = 'risk-below';
+                pctColor = '#38a169';
+            } else {
+                riskLabel = 'Above threshold';
+                riskClass = 'risk-above';
+                pctColor = '#e53e3e';
+            }
+
+            resultPct.style.color = pctColor;
+
+            const badge = document.getElementById('riskBadge');
+            badge.textContent = riskLabel;
+            badge.className = 'risk-badge ' + riskClass;
+
+            const marker = document.getElementById('gaugeMarker');
+            marker.style.left = Math.min(prob * 100, 99) + '%';
+
+            // Hide the pre-submit definitions once result is shown (avoid duplication)
+            document.getElementById('riskDefinitionsPre').style.display = 'none';
+
+            // Stash for "Copy summary"
+            const inputs = collectInputsForSummary();
+            lastResult = {
+                pct: pct,
+                pi: pi,
+                label: riskLabel,
+                inputs: inputs,
+            };
+
+            // Populate the print-only inputs table
+            const printEl = document.getElementById('printInputs');
+            if (printEl) {
+                let html = '<h3 style="font-size: 0.95rem; color: var(--navy); margin-bottom: 0.4rem;">Inputs</h3><table>';
+                for (const [label, value] of inputs) {
+                    html += '<tr><td>' + label + '</td><td>' + value + '</td></tr>';
+                }
+                html += '</table>';
+                printEl.innerHTML = html;
+            }
+
+            resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            return false;
+        }
+    </script>
+</body>
+</html>
