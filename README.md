@@ -4,7 +4,7 @@ An open-access, client-side risk calculator that predicts **Unplanned Return to 
 
 ## Use it
 
-Open <https://brlullo.github.io/upror-calculator/> in any modern browser. Everything runs locally in your browser — no account, no data submission, no network calls after the page loads.
+Open <https://brlullo.github.io/eos_upror_calculator/> in any modern browser. Everything runs locally in your browser — no account, no data submission, no network calls after the page loads.
 
 ## Inputs
 
