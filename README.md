@@ -44,6 +44,10 @@ All source is plain HTML / CSS / JavaScript and uses only relative paths, so it 
 
 To re-export the model from a new sklearn pickle, run `python web_calculator/export_model.py` in the upstream pipeline repository; the generated `model_data.js` and `test_fixtures.json` drop in alongside the runtime files.
 
+## Deployment
+
+The site is deployed on Vercel from the `main` branch; every push to `main` publishes a new production build automatically.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
