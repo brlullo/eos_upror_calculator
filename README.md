@@ -4,7 +4,7 @@ An open-access, client-side risk calculator that predicts **Unplanned Return to 
 
 ## Use it
 
-Open <https://brlullo.github.io/eos_upror_calculator/> in any modern browser. Everything runs locally in your browser — no account, no data submission, no network calls after the page loads.
+Open <https://eos-upror-risk-calculator.vercel.app> in any modern browser. Everything runs locally in your browser — no account, no data submission, no network calls after the page loads.
 
 ## Inputs
 
@@ -27,11 +27,13 @@ This calculator is intended for **research use only** and has **not** been valid
 
 ## Citation
 
-If you use this calculator, please cite the accompanying manuscript:
+If you use this calculator, please cite the accompanying article:
 
-> Lullo et al. *Manuscript title and journal — in preparation.* DOI: forthcoming.
+> Lullo BR, Cahill PJ, Flynn JM, Sponseller PD, Erickson MA, Samdani AF, Smith JT, Pediatric Spine Study Group, Anari JB. A multi-center machine learning model and web-based risk calculator to predict unplanned return to the operating room in growth-friendly early-onset scoliosis patients. *Spine Deformity*. 2026 Dec. Online ahead of print. doi:[10.1007/s43390-026-01598-2](https://doi.org/10.1007/s43390-026-01598-2)
 
-A versioned archive of this calculator is available at Zenodo (DOI: forthcoming after first tagged release).
+This work builds on the single-center model:
+
+> Lullo BR, Cahill PJ, Flynn JM, Anari JB. Predicting early return to the operating room in early-onset scoliosis patients using machine learning techniques. *Spine Deformity*. 2024 Jul;12(4):1165–1172.
 
 ## Re-use / integration
 
@@ -46,7 +48,7 @@ To re-export the model from a new sklearn pickle, run `python web_calculator/exp
 
 ## Deployment
 
-The site is deployed on Vercel from the `main` branch; every push to `main` publishes a new production build automatically.
+The calculator is hosted only on Vercel at <https://eos-upror-risk-calculator.vercel.app>. The Vercel project is connected to this repository and deploys from the `main` branch: every push to `main` publishes a new production build automatically, and other branches get preview deployments. GitHub Pages is no longer used.
 
 ## License
 
